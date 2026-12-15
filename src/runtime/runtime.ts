@@ -12,6 +12,7 @@ import {
   buildPortlessServerCommand,
   getPortlessProxyStatus,
   isPortlessHostnameHeld,
+  parsePortlessName,
   preparePortlessRuntime
 } from "../portless.js"
 import { getPortlessName } from "../utils/project-name.js"
@@ -40,6 +41,8 @@ async function probeServer(url: string): Promise<boolean> {
 
 export interface RuntimeOptions {
   command?: string
+  /** Portless app name for https://<hostname>.localhost; defaults to the generated project name. */
+  hostname?: string
   harness?: Harness
   cwd?: string
   headless?: boolean
@@ -102,6 +105,11 @@ export async function startRuntime(options: RuntimeOptions = {}): Promise<void> 
     if (options.harness) await launchLocalHarness(options.harness, cwd, new AbortController().signal)
     return
   }
+  const requestedName = options.hostname ? parsePortlessName(options.hostname) : undefined
+  if (requestedName && isPortlessHostnameHeld(requestedName))
+    throw new Error(
+      `Portless hostname ${requestedName}.localhost is already in use; choose another --hostname or stop that session`
+    )
   if (options.sandbox) {
     const url = new URL(options.sandbox.appUrl)
     if (url.protocol !== "https:" || url.username || url.password || url.port)
@@ -111,7 +119,9 @@ export async function startRuntime(options: RuntimeOptions = {}): Promise<void> 
     if (!status.canonical || !status.serviceInstalled || status.setupRequired)
       throw new Error("Canonical Portless is required. Run d3k-runtime portless setup, then retry.")
   }
-  const prepared = options.sandbox ? undefined : preparePortlessRuntime(getPortlessName(cwd, isPortlessHostnameHeld))
+  const prepared = options.sandbox
+    ? undefined
+    : preparePortlessRuntime(requestedName || getPortlessName(cwd, isPortlessHostnameHeld))
   const portless = prepared?.runtime
   if (!options.sandbox && !portless) throw new Error(prepared?.error || "Portless is unavailable")
   const appUrl = options.sandbox?.appUrl || portless?.url
