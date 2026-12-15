@@ -52,6 +52,11 @@ describe("unified CLI contracts", () => {
     expect(result.status).not.toBe(0)
     expect(result.stderr).toContain("Invalid --hostname")
   })
+  it("rejects an empty --hostname instead of falling back to the generated name", () => {
+    const result = run("start", "--hostname", "")
+    expect(result.status).not.toBe(0)
+    expect(result.stderr).toContain("Invalid --hostname")
+  })
   it("rejects a held --hostname before launching anything", () => {
     const dir = mkdtempSync(join(tmpdir(), "d3k-hostname-"))
     const stateDir = join(dir, "portless-state")

@@ -165,12 +165,6 @@ export function isCanonicalPortlessUrl(url: string): boolean {
 }
 
 /**
- * Whether `${name}.localhost` is already held in Portless's route table, by a
- * live process or a static alias (pid 0). Portless refuses to register a held
- * hostname, so callers use this to pick a different name up front. Stale routes
- * left by exited processes do not count; Portless replaces them.
- */
-/**
  * Validate a user-chosen Portless app name (`--hostname myapp` for
  * `https://myapp.localhost`). Names are a single DNS label: the runtime
  * lowercases the input, then requires 1-63 letters, numbers or hyphens,
@@ -186,6 +180,12 @@ export function parsePortlessName(value: string): string {
   return name
 }
 
+/**
+ * Whether `${name}.localhost` is already held in Portless's route table, by a
+ * live process or a static alias (pid 0). Portless refuses to register a held
+ * hostname, so callers use this to pick a different name up front. Stale routes
+ * left by exited processes do not count; Portless replaces them.
+ */
 export function isPortlessHostnameHeld(
   name: string,
   stateDir: string = process.env.PORTLESS_STATE_DIR || join(homedir(), ".portless")

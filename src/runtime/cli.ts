@@ -90,7 +90,7 @@ program
     if (options.serversOnly && (options.headless || options.browser || options.profileDir || options.harness))
       throw new Error("--servers-only cannot be combined with browser options")
     if (options.harness && !process.stdin.isTTY) throw new Error("--harness requires an interactive terminal")
-    if (options.hostname) parsePortlessName(options.hostname)
+    if (options.hostname !== undefined) parsePortlessName(options.hostname)
     await startRuntime({
       ...options,
       startupTimeout: positiveInteger(options.startupTimeout),

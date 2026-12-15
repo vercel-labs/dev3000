@@ -34,7 +34,7 @@ describe("Portless integration", () => {
     expect(parsePortlessName("x".repeat(63))).toBe("x".repeat(63))
   })
 
-  it.each(["", "-myapp", "myapp-", "my_app", "my.app", "x".repeat(64)])(
+  it.each(["", "   ", "-myapp", "myapp-", "my_app", "my.app", "x".repeat(64)])(
     "rejects invalid Portless app name %j",
     (name) => {
       expect(() => parsePortlessName(name)).toThrow("Invalid --hostname")

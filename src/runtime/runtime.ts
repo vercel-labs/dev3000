@@ -105,8 +105,8 @@ export async function startRuntime(options: RuntimeOptions = {}): Promise<void> 
     if (options.harness) await launchLocalHarness(options.harness, cwd, new AbortController().signal)
     return
   }
-  const requestedName = options.hostname ? parsePortlessName(options.hostname) : undefined
-  if (requestedName && isPortlessHostnameHeld(requestedName))
+  const requestedName = options.hostname !== undefined ? parsePortlessName(options.hostname) : undefined
+  if (!options.sandbox && requestedName && isPortlessHostnameHeld(requestedName))
     throw new Error(
       `Portless hostname ${requestedName}.localhost is already in use; choose another --hostname or stop that session`
     )
