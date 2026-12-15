@@ -2,7 +2,7 @@
 import { spawn, spawnSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { Command } from "commander"
-import { getPortlessProxyStatus, installPortlessService } from "../portless.js"
+import { getPortlessProxyStatus, installPortlessService, parsePortlessName } from "../portless.js"
 import { getAgentBrowserBinaryPath } from "../utils/agent-browser.js"
 import { captureBrowserLoading } from "./browser-capture.js"
 import { compareBrowserCaptures } from "./browser-compare.js"
@@ -78,6 +78,7 @@ program
   .description("Start the local app and browser; retain this process while testing")
   .option("--harness <name>", "Run fx, codex, or claude in this terminal when ready", parseHarness)
   .option("--command <command>", "Dev command (defaults to the package manager's dev script)")
+  .option("--hostname <name>", "Portless app name for https://<name>.localhost (defaults to the project name)")
   .option("--headless", "Headless browser for CI")
   .option("--servers-only", "Intentionally omit browser monitoring")
   .option("--startup-timeout <ms>", "Server startup deadline in milliseconds", "120000")
@@ -89,6 +90,7 @@ program
     if (options.serversOnly && (options.headless || options.browser || options.profileDir || options.harness))
       throw new Error("--servers-only cannot be combined with browser options")
     if (options.harness && !process.stdin.isTTY) throw new Error("--harness requires an interactive terminal")
+    if (options.hostname !== undefined) parsePortlessName(options.hostname)
     await startRuntime({
       ...options,
       startupTimeout: positiveInteger(options.startupTimeout),

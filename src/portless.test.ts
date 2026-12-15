@@ -8,6 +8,7 @@ import {
   isCanonicalPortlessUrl,
   isPortlessHostnameHeld,
   type PortlessRuntime,
+  parsePortlessName,
   parsePortlessProxyStatus,
   parsePortlessUrl,
   registerPortlessAlias,
@@ -25,6 +26,20 @@ describe("Portless integration", () => {
     expect(parsePortlessUrl("service URL: https://example.localhost\n")).toBe("https://example.localhost")
     expect(parsePortlessUrl("no URL here")).toBeNull()
   })
+
+  it("accepts a custom Portless app name and normalizes case", () => {
+    expect(parsePortlessName("myapp")).toBe("myapp")
+    expect(parsePortlessName("My-App2")).toBe("my-app2")
+    expect(parsePortlessName("a")).toBe("a")
+    expect(parsePortlessName("x".repeat(63))).toBe("x".repeat(63))
+  })
+
+  it.each(["", "   ", "-myapp", "myapp-", "my_app", "my.app", "x".repeat(64)])(
+    "rejects invalid Portless app name %j",
+    (name) => {
+      expect(() => parsePortlessName(name)).toThrow("Invalid --hostname")
+    }
+  )
 
   it("only accepts genuinely port-free URLs as canonical", () => {
     expect(isCanonicalPortlessUrl("https://example.localhost")).toBe(true)

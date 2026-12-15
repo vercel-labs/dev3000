@@ -165,6 +165,22 @@ export function isCanonicalPortlessUrl(url: string): boolean {
 }
 
 /**
+ * Validate a user-chosen Portless app name (`--hostname myapp` for
+ * `https://myapp.localhost`). Names are a single DNS label: the runtime
+ * lowercases the input, then requires 1-63 letters, numbers or hyphens,
+ * starting and ending with a letter or number.
+ */
+export function parsePortlessName(value: string): string {
+  const name = value.trim().toLowerCase()
+  if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(name)) {
+    throw new Error(
+      `Invalid --hostname "${value}": pass a single Portless app name (1-63 lowercase letters, numbers or hyphens, starting and ending with a letter or number), e.g. --hostname myapp for https://myapp.localhost`
+    )
+  }
+  return name
+}
+
+/**
  * Whether `${name}.localhost` is already held in Portless's route table, by a
  * live process or a static alias (pid 0). Portless refuses to register a held
  * hostname, so callers use this to pick a different name up front. Stale routes
